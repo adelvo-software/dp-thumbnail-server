@@ -12,6 +12,8 @@ Generate preview thumbnails for every vMix input over the network. Single `.exe`
 
 ![DP Thumbnail Server](docs/screenshot.jpg)
 
+▶️ **[Video: Directors Plan Setup & Use, including thumbnails](https://youtu.be/WynAhfpnzfc)**
+
 ## Why switch from vmix-snapshot-proxy?
 
 Both tools use the vMix SnapshotInput API and support all input types. The difference is speed, reliability, and how inputs are identified:
