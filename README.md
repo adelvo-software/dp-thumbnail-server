@@ -4,7 +4,7 @@
 
 **Fast vMix input thumbnail generator — replaces [vmix-snapshot-proxy](https://github.com/jeffmikels/vmix-snapshot-proxy).**
 
-Generate preview thumbnails for every vMix input over the network. Single `.exe`, zero configuration, just start and go.
+Generate preview thumbnails for every vMix input over the network. Windows installer with tray icon or a single portable `.exe`, zero configuration, just start and go.
 
 **[⬇ Download for Windows](https://github.com/adelvo-software/dp-thumbnail-server/releases/latest/download/dp-thumbnail-server.zip)** · Part of [Directors Plan](https://adelvo.io/directors-plan)
 
@@ -26,7 +26,7 @@ Both tools use the vMix SnapshotInput API and support all input types. The diffe
 | **Setup** | Command line arguments | **Zero config** — auto-detects vMix |
 | **Interface** | Basic input list | **Visual web UI** with grid, auto-refresh, right-click menu |
 | **Configuration** | Edit CLI flags | **Browser-based settings** |
-| **Dependencies** | Node.js required | **None** — single .exe (ffmpeg optional for resize) |
+| **Dependencies** | Node.js required | **None** — installer or single portable .exe (ffmpeg optional for resize) |
 | **Legacy support** | — | `/{number}.jpg` still works for existing integrations |
 
 ## How it works
@@ -62,15 +62,68 @@ In the web UI, list inputs get an **items ▾** link that shows all entries with
 ## Quick Start
 
 1. **[⬇ Download `dp-thumbnail-server.zip`](https://github.com/adelvo-software/dp-thumbnail-server/releases/latest/download/dp-thumbnail-server.zip)** (direct download, latest version)
-2. Unzip to any folder on your **vMix machine**
-3. Double-click `start.bat`
-4. Browser opens automatically at `http://localhost:8098` once the first thumbnails are generated
-5. Configure vMix connection in the web UI if needed
+2. Unzip it on your **vMix machine**
+3. Double-click **`DP-Thumbnail-Server-<version>-Setup.exe`** and follow the installer (no admin rights needed)
+4. The server starts in the notification area (tray icon next to the clock) and the browser opens `http://localhost:8098` once the first thumbnails are generated
+5. Configure the vMix connection in the web UI if needed
+
+Prefer no installation? Use the portable mode below — `start.bat` works exactly as before.
 
 **Optional:** Install ffmpeg for optimized small thumbnails and for Video List items (includes ffprobe):
 ```
 winget install ffmpeg
 ```
+
+## Installing (v1.2)
+
+The installer (`DP-Thumbnail-Server-<version>-Setup.exe`, also a separate download on the [releases page](https://github.com/adelvo-software/dp-thumbnail-server/releases/latest)) installs for the current Windows user only:
+
+- Program folder: `%LOCALAPPDATA%\Programs\DP Thumbnail Server` — no administrator rights needed
+- Start menu entry **DP Thumbnail Server**
+- Optional **Start with Windows** checkbox at the end of the installer
+- Uninstall in **Settings → Apps → Installed apps → DP Thumbnail Server** (stops the running server and removes thumbnails, log and autostart entry)
+- To update, run the new installer — a running server is stopped and replaced; the autostart setting is kept
+
+Windows on ARM: use `DP-Thumbnail-Server-<version>-arm64-Setup.exe`.
+
+## Tray icon
+
+The installed server runs in the notification area instead of a console window.
+
+- **Left-click**: open the web interface
+- **Right-click**: menu
+  - status line: port and vMix connection (e.g. `Port 8098 · vMix connected (24 inputs)`)
+  - **Open web interface**
+  - **Restart server**
+  - **Start with Windows** (on/off)
+  - **Show log** — opens `%LOCALAPPDATA%\DP Thumbnail Server\dp-thumbnail-server.log`
+  - **Quit**
+
+Starting the app a second time (Start menu, double-click) does not start a second server, it just opens the web interface.
+
+## Start with Windows
+
+Off by default. Switch it on in the tray menu (**Start with Windows**) or with the checkbox at the end of the installer. It is a per-user autostart entry (`HKCU\…\Run`), so no admin rights are needed. When Windows starts the server at sign-in it does not open the browser; the tray icon shows that it is running.
+
+## Portable / console mode
+
+For people who prefer the classic way, the zip still contains the portable `dp-thumbnail-server.exe` and `start.bat`:
+
+1. Unzip to any folder on the vMix machine
+2. Double-click `start.bat` — the server runs in a console window as in v1.0/v1.1, **Ctrl+C** stops it
+
+Run from cmd or PowerShell, the exe also uses the console it was started from. Options:
+
+```
+dp-thumbnail-server.exe --console                     console mode (opens a console if needed)
+dp-thumbnail-server.exe [port] [vmixHost] [vmixPort]  same optional arguments as before, e.g. 8098 localhost 8088
+dp-thumbnail-server.exe --tray                        tray mode even when started from a console
+dp-thumbnail-server.exe --quit                        quit a running tray instance
+```
+
+Double-clicking the portable exe directly starts it in tray mode. Do not run the installed and the portable version at the same time — both use port 8098.
+
+Thumbnails are cached in a `thumbnails` folder next to the exe in every mode.
 
 ## Use with Directors Plan
 

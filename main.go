@@ -28,7 +28,7 @@ import (
 // Copyright (c) 2026 Adelvo.
 // ============================================================
 
-const VERSION = "1.1.0"
+const VERSION = "1.2.0"
 
 type VmixXML struct {
 	XMLName xml.Name   `xml:"vmix"`
@@ -177,6 +177,7 @@ func resizeJpeg(src, dst string) error {
 		"-vf", "scale=320:180:force_original_aspect_ratio=decrease,pad=320:180:(ow-iw)/2:(oh-ih)/2:black",
 		"-q:v", "5", dst)
 	cmd.Stdout, cmd.Stderr = nil, nil
+	hideWindow(cmd) // v1.2.0: no console window per ffmpeg call in tray mode
 	return cmd.Run()
 }
 
@@ -430,7 +431,9 @@ func openBrowser(u string) {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "windows":
-		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", u)
+		// v1.2.0: ShellExecute directly, no child process (see proc_windows.go)
+		shellOpen(u)
+		return
 	case "darwin":
 		cmd = exec.Command("open", u)
 	default:
@@ -566,68 +569,5 @@ loadSettings();lt();
 </script></body></html>`
 
 // --- Main ---
-
-func main() {
-	ep, _ := os.Executable()
-	exeDir := filepath.Dir(ep)
-	thumbDir = filepath.Join(exeDir, "thumbnails")
-	snapDir = filepath.Join(exeDir, "snapshots")
-	os.MkdirAll(thumbDir, 0755)
-	os.MkdirAll(snapDir, 0755)
-
-	vmixHost, vmixPort := "localhost", "8088"
-	if len(os.Args) > 1 {
-		serverPort = os.Args[1]
-	}
-	if len(os.Args) > 2 {
-		vmixHost = os.Args[2]
-	}
-	if len(os.Args) > 3 {
-		vmixPort = os.Args[3]
-	}
-
-	vmixBase = fmt.Sprintf("http://%s:%s", vmixHost, vmixPort)
-	vmixURL = vmixBase + "/api/"
-
-	http.HandleFunc("/", handleIndex)
-	http.HandleFunc("/key/", handleKeyThumb)
-	http.HandleFunc("/regen", handleRegen)
-	http.HandleFunc("/regen/", handleRegen)
-	http.HandleFunc("/thumbnails", handleThumbnails)
-	http.HandleFunc("/settings", handleSettings)
-	http.HandleFunc("/autorefresh", handleAutoRefresh)
-	http.HandleFunc("/clear", handleClear)
-
-	serverURL := fmt.Sprintf("http://localhost:%s", serverPort)
-	log.Printf("🎬 DP Thumbnail Server v%s", VERSION)
-	log.Printf("   %s", serverURL)
-	log.Printf("   vMix: %s", vmixURL)
-
-	// v1.1.0: open the browser only AFTER the startup run, so the page shows all
-	// thumbnails right away. If vMix is not reachable at startup, open immediately
-	// (the page refreshes itself until the count is stable).
-	var browserOnce sync.Once
-	openBrowserOnce := func() { browserOnce.Do(func() { openBrowser(serverURL) }) }
-
-	// Auto-generate on startup
-	go func() {
-		time.Sleep(2 * time.Second)
-		log.Println("🔄 Auto-generating thumbnails from vMix...")
-		// v1.1.0: if vMix is not running yet, retry every 5 s (max. 10 min)
-		for try := 0; try < 120; try++ {
-			if _, err := fetchVmixInputs(); err == nil {
-				break
-			}
-			if try == 0 {
-				log.Println("⏳ vMix not reachable yet — retrying every 5 s")
-				openBrowserOnce()
-			}
-			time.Sleep(5 * time.Second)
-		}
-		g, s, e, d := regenerateAll(false)
-		log.Printf("🏁 %d new, %d cached, %d errors (%s)", g, s, e, d.Round(time.Millisecond))
-		openBrowserOnce()
-	}()
-
-	log.Fatal(http.ListenAndServe("0.0.0.0:"+serverPort, nil))
-}
+// v1.2.0: main() lives in main_windows.go (tray app + console mode) and
+// main_other.go (console mode only). The server itself is in server.go.
