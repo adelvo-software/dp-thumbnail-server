@@ -6,7 +6,7 @@
 
 Generate preview thumbnails for every vMix input over the network. Windows installer with tray icon or a single portable `.exe`, zero configuration, just start and go.
 
-**[⬇ Download for Windows](https://github.com/adelvo-software/dp-thumbnail-server/releases/latest/download/dp-thumbnail-server.zip)** · Part of [Directors Plan](https://adelvo.io/directors-plan)
+**[⬇ Windows installer](https://github.com/adelvo-software/dp-thumbnail-server/releases/download/v1.2.0/DP-Thumbnail-Server-1.2.0-Setup.exe)** · [Windows on ARM](https://github.com/adelvo-software/dp-thumbnail-server/releases/download/v1.2.0/DP-Thumbnail-Server-1.2.0-arm64-Setup.exe) · [Portable ZIP](https://github.com/adelvo-software/dp-thumbnail-server/releases/latest/download/dp-thumbnail-server.zip) · [All releases](https://github.com/adelvo-software/dp-thumbnail-server/releases/latest) · Part of [Directors Plan](https://adelvo.io/directors-plan)
 
 ---
 
@@ -14,58 +14,12 @@ Generate preview thumbnails for every vMix input over the network. Windows insta
 
 ▶️ **[Video: Directors Plan Setup & Use, including thumbnails](https://youtu.be/WynAhfpnzfc)**
 
-## Why switch from vmix-snapshot-proxy?
-
-Both tools use the vMix SnapshotInput API and support all input types. The difference is speed, reliability, and how inputs are identified:
-
-| | vmix-snapshot-proxy | DP Thumbnail Server |
-|---|---|---|
-| **Identification** | By input number only — breaks when inputs are reordered | **By key/UUID** — stable across reordering |
-| **Speed** | Slow, often unreliable | **Fast** — optimized 320×180 thumbnails with ffmpeg |
-| **Thumbnail size** | Full resolution (~200–500 KB) | **Optimized ~10 KB** per thumbnail (with ffmpeg) |
-| **Setup** | Command line arguments | **Zero config** — auto-detects vMix |
-| **Interface** | Basic input list | **Visual web UI** with grid, auto-refresh, right-click menu |
-| **Configuration** | Edit CLI flags | **Browser-based settings** |
-| **Dependencies** | Node.js required | **None** — installer or single portable .exe (ffmpeg optional for resize) |
-| **Legacy support** | — | `/{number}.jpg` still works for existing integrations |
-
-## How it works
-
-1. Connects to the vMix Web API
-2. Reads all inputs (number, key, type, title)
-3. Captures preview images via the vMix SnapshotInput API
-4. Optionally resizes to 320×180 with ffmpeg for fast loading
-5. Serves thumbnails over HTTP on port `8098`
-
-## API Endpoints
-
-| Endpoint | Description |
-|---|---|
-| `GET /` | Web UI with visual thumbnail grid |
-| `GET /{number}.jpg` | Thumbnail by input number (legacy, proxy-compatible) |
-| `GET /key/{uuid}.jpg` | Thumbnail by input key (stable, recommended) |
-| `GET /key/{uuid}/items.json` | **Video List:** every item with file path, name, selected flag and duration (ffprobe) |
-| `GET /key/{uuid}/item/{n}.jpg` | **Video List:** thumbnail of item *n* (1-based), read straight from the file with ffmpeg |
-| `GET /regen` | Regenerate all thumbnails |
-| `GET /regen/{number}` | Regenerate single input |
-
-## Video Lists (v1.1)
-
-A vMix Video List is a single input with a single key, so its normal thumbnail only shows the item vMix currently has loaded. Since v1.1 the server also gives you every item of the list — **without touching vMix**: vMix reports each item's file path in its XML, and because the server runs on the vMix machine it reads the files directly with ffmpeg / ffprobe. No `SelectIndex`, nothing loaded to Preview, so a running show never notices.
-
-- `items.json` returns path, name, selected item and duration in ms for every entry.
-- `item/{n}.jpg` returns a 320×180 frame (at 1 s, or 10 % into short clips; first frame for stills).
-- Only paths vMix lists for that input are read. Needs ffmpeg + ffprobe (same folder or PATH). Works for files, not for streams or cameras inside a list. Durations are file durations; in/out marks set in vMix are not applied.
-
-In the web UI, list inputs get an **items ▾** link that shows all entries with thumbnail and duration.
-
 ## Quick Start
 
-1. **[⬇ Download `dp-thumbnail-server.zip`](https://github.com/adelvo-software/dp-thumbnail-server/releases/latest/download/dp-thumbnail-server.zip)** (direct download, latest version)
-2. Unzip it on your **vMix machine**
-3. Double-click **`DP-Thumbnail-Server-<version>-Setup.exe`** and follow the installer (no admin rights needed)
-4. The server starts in the notification area (tray icon next to the clock) and the browser opens `http://localhost:8098` once the first thumbnails are generated
-5. Configure the vMix connection in the web UI if needed
+1. **[⬇ Download the installer](https://github.com/adelvo-software/dp-thumbnail-server/releases/download/v1.2.0/DP-Thumbnail-Server-1.2.0-Setup.exe)** on your **vMix machine** (Windows on ARM: [arm64 installer](https://github.com/adelvo-software/dp-thumbnail-server/releases/download/v1.2.0/DP-Thumbnail-Server-1.2.0-arm64-Setup.exe))
+2. Double-click it and follow the installer (no admin rights needed)
+3. The server starts in the notification area (tray icon next to the clock) and the browser opens `http://localhost:8098` once the first thumbnails are generated
+4. Configure the vMix connection in the web UI if needed
 
 Prefer no installation? Use the portable mode below — `start.bat` works exactly as before.
 
@@ -136,6 +90,51 @@ Port: 8098             (default)
 
 Directors Plan handles the rest — it automatically fetches thumbnails for all inputs using stable key-based URLs.
 
+## Why switch from vmix-snapshot-proxy?
+
+Both tools use the vMix SnapshotInput API and support all input types. The difference is speed, reliability, and how inputs are identified:
+
+| | vmix-snapshot-proxy | DP Thumbnail Server |
+|---|---|---|
+| **Identification** | By input number only — breaks when inputs are reordered | **By key/UUID** — stable across reordering |
+| **Speed** | Slow, often unreliable | **Fast** — optimized 320×180 thumbnails with ffmpeg |
+| **Thumbnail size** | Full resolution (~200–500 KB) | **Optimized ~10 KB** per thumbnail (with ffmpeg) |
+| **Setup** | Command line arguments | **Zero config** — auto-detects vMix |
+| **Interface** | Basic input list | **Visual web UI** with grid, auto-refresh, right-click menu |
+| **Configuration** | Edit CLI flags | **Browser-based settings** |
+| **Dependencies** | Node.js required | **None** — installer or single portable .exe (ffmpeg optional for resize) |
+| **Legacy support** | — | `/{number}.jpg` still works for existing integrations |
+
+## How it works
+
+1. Connects to the vMix Web API
+2. Reads all inputs (number, key, type, title)
+3. Captures preview images via the vMix SnapshotInput API
+4. Optionally resizes to 320×180 with ffmpeg for fast loading
+5. Serves thumbnails over HTTP on port `8098`
+
+## API Endpoints
+
+| Endpoint | Description |
+|---|---|
+| `GET /` | Web UI with visual thumbnail grid |
+| `GET /{number}.jpg` | Thumbnail by input number (legacy, proxy-compatible) |
+| `GET /key/{uuid}.jpg` | Thumbnail by input key (stable, recommended) |
+| `GET /key/{uuid}/items.json` | **Video List:** every item with file path, name, selected flag and duration (ffprobe) |
+| `GET /key/{uuid}/item/{n}.jpg` | **Video List:** thumbnail of item *n* (1-based), read straight from the file with ffmpeg |
+| `GET /regen` | Regenerate all thumbnails |
+| `GET /regen/{number}` | Regenerate single input |
+
+## Video Lists (v1.1)
+
+A vMix Video List is a single input with a single key, so its normal thumbnail only shows the item vMix currently has loaded. Since v1.1 the server also gives you every item of the list — **without touching vMix**: vMix reports each item's file path in its XML, and because the server runs on the vMix machine it reads the files directly with ffmpeg / ffprobe. No `SelectIndex`, nothing loaded to Preview, so a running show never notices.
+
+- `items.json` returns path, name, selected item and duration in ms for every entry.
+- `item/{n}.jpg` returns a 320×180 frame (at 1 s, or 10 % into short clips; first frame for stills).
+- Only paths vMix lists for that input are read. Needs ffmpeg + ffprobe (same folder or PATH). Works for files, not for streams or cameras inside a list. Durations are file durations; in/out marks set in vMix are not applied.
+
+In the web UI, list inputs get an **items ▾** link that shows all entries with thumbnail and duration.
+
 ## Network Access
 
 The server listens on all interfaces. Access thumbnails from any machine on your network:
@@ -161,15 +160,15 @@ http://vmix-machine-ip:8098/
 
 DP Thumbnail Server is a free companion tool for [Directors Plan](https://adelvo.io/directors-plan) — professional vMix control and automation software for live productions.
 
-Directors Plan features:
-- Full automatic rundown with start times, daily/weekly repeats, or constant loop
-- Timeline-based rundown planning
-- Drag & drop vMix commands
-- Stream Deck / Companion integration
-- HTML call sheet export
-- 2 Different Logs
-- 19+ languages
-- ++++++++
+Directors Plan features — plan once, control everything:
+- Timeline rundown with drag & drop vMix commands, automatic playback with start times, daily/weekly schedules or loop — and live override
+- Call sheet and production handout as HTML / PDF
+- Ready-made Bitfocus Companion / Stream Deck export (incl. Stream Deck + dials)
+- Web Controller on any tablet or phone — no app needed
+- PTZ cameras with auto-tracking and camera tally lamp, tally output (UDP, TCP, OSC, HTTP, TSL 3.1)
+- Replay controller for vMix 30, scoreboard and news ticker
+- MIDI controllers, joysticks and gamepads
+- macOS, Windows and Linux · 27 languages
 
 **[Learn more at adelvo.io/directors-plan](https://adelvo.io/directors-plan)**
 
