@@ -88,7 +88,9 @@ func runTool(timeout time.Duration, tool string, args ...string) ([]byte, error)
 	defer func() { <-ffSlots }()
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	return exec.CommandContext(ctx, tool, args...).Output()
+	cmd := exec.CommandContext(ctx, tool, args...)
+	hideWindow(cmd) // v1.2.0: no console window per ffmpeg/ffprobe call in tray mode
+	return cmd.Output()
 }
 
 func probeDurationMs(p string) int64 {

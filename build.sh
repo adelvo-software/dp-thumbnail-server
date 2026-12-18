@@ -1,10 +1,11 @@
 #!/bin/bash
-# Build for Windows (run on Mac/Linux)
-echo "Building DP Thumbnail Server for Windows..."
-GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o dp-thumbnail-server.exe .
-echo "Done: dp-thumbnail-server.exe"
-echo ""
-echo "Deploy to vMix machine:"
-echo "  1. Copy dp-thumbnail-server.exe + start.bat"
-echo "  2. Make sure ffmpeg.exe is in PATH or same folder"
-echo "  3. Double-click start.bat"
+# Quick UNSIGNED Windows build for testing (run on Mac/Linux).
+# Release builds (signed exe + installer + dp-thumbnail-server.zip): ./build-release.sh
+set -e
+cd "$(dirname "$0")"
+VERSION=$(sed -n 's/^const VERSION = "\(.*\)"/\1/p' main.go)
+echo "Building DP Thumbnail Server $VERSION for Windows (unsigned)..."
+go run ./tools/mkwinres "$VERSION"
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -H windowsgui" -o dp-thumbnail-server.exe .
+rm -f rsrc_windows_*.syso
+echo "Done: dp-thumbnail-server.exe (tray app; start.bat or --console = console mode)"
